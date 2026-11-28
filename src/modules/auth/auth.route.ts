@@ -4,3 +4,4 @@ import {authController} from "./auth.controller";
 export const authRoutes: Router = Router()
 
 authRoutes.post('/signup', authController.signup)
+authRoutes.post('/login', authController.login)

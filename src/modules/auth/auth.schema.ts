@@ -16,4 +16,10 @@ const signupSchema = z.object({
   role: z.preprocess(emptyToUndefined, roleSchema)
 })
 
+const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().min(1, "Email is required"),
+  password: z.string().min(1, "Password is required")
+})
+
 export type SignupInput = z.infer<typeof signupSchema>
+export type LoginInput = z.infer<typeof loginSchema>
