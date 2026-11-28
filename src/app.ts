@@ -3,6 +3,7 @@ import {errorMiddleware} from "./middleware/error.middleware";
 import {authRoutes} from "./modules/auth/auth.route";
 
 export const app: Application = express()
+app.use(express.json())
 
 app.use('/api/v1/auth', authRoutes)
 
