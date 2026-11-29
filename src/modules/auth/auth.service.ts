@@ -2,6 +2,8 @@ import type {LoginInput, SignupInput} from "./auth.schema";
 import {authRepository} from "./auth.repository";
 import {AppError} from "../../utils/app.error";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import {env} from "../../config/env";
 
 export const authService = {
   async signup(data: SignupInput) {
@@ -30,8 +32,12 @@ export const authService = {
     if (!isMatch) {
       throw new AppError(401, "Invalid email or password")
     }
+    const token = jwt.sign({ id: user.id, role: user.role }, env.jwtSecret, {
+      expiresIn: env.jwtExpiresIn as number,
+    })
 
     return {
+      token,
       user: {
         id: user.id,
         name: user.name,
