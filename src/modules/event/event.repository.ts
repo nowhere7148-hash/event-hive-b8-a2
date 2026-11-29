@@ -48,5 +48,16 @@ export const eventRepository = {
       throw new Error('Failed to create event')
     }
     return eventData
+  },
+
+  async getAllEvents(): Promise<EventRow[]> {
+    const result = await pool.query<EventRow>(`
+    SELECT * FROM events
+    `)
+    const getEventData = result.rows
+    if (!getEventData) {
+      throw new Error('Failed to get all events')
+    }
+    return getEventData
   }
 }

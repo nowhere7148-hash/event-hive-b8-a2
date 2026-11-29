@@ -7,7 +7,7 @@ export const app: Application = express()
 app.use(express.json())
 
 app.use('/api/v1/auth', authRoutes)
-app.use('/api/v1/event', eventRoutes)
+app.use('/api/v1/events', eventRoutes)
 
 app.get('/', (_req, res) => {
   res.send('this is root route')

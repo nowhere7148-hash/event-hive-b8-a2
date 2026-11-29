@@ -25,5 +25,9 @@ export const eventService = {
    organizer_id: userId
   })
   return formatEvent(event)
+ },
+
+ async getAllEvents() {
+  return await eventRepository.getAllEvents()
  }
 }

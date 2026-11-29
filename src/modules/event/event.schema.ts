@@ -12,4 +12,13 @@ export const createEventSchema = z.object({
   price: z.number().min(0, "Price must be 0 or greater"),
 })
 
+export const eventListQuerySchema = z.object({
+  search: z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value && value.length > 0 ? value : undefined))
+})
+
 export type CreateEventInput = z.infer<typeof createEventSchema>
+export type EventListQuery = z.infer<typeof eventListQuerySchema>
