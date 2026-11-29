@@ -50,14 +50,21 @@ export const eventRepository = {
     return eventData
   },
 
-  async getAllEvents(): Promise<EventRow[]> {
-    const result = await pool.query<EventRow>(`
-    SELECT * FROM events
-    `)
-    const getEventData = result.rows
-    if (!getEventData) {
-      throw new Error('Failed to get all events')
+  async getAllEvents(search?: string): Promise<EventRow[]> {
+    if (search) {
+      const searchValue = `%${search}%`;
+      const result = await pool.query<EventRow>(
+        `SELECT * FROM events
+         WHERE title ILIKE $1 OR description ILIKE $1
+         ORDER BY created_at DESC`,
+        [searchValue]
+      );
+      return result.rows
     }
-    return getEventData
+
+    const result = await pool.query<EventRow>(
+      "SELECT * FROM events ORDER BY created_at DESC"
+    );
+    return result.rows
   }
 }

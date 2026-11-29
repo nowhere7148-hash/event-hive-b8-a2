@@ -11,10 +11,10 @@ export const eventController = {
   },
 
   async getAllEvents(
-    req: Request<{}, any, any, EventListQuery>,
+    req: Request<{}, {}, {}, EventListQuery>,
     res: Response
   ): Promise<void> {
-    const events = await eventService.getAllEvents();
+    const events = await eventService.getAllEvents(req.query.search);
     sendSuccess(res, 200, "Events retrieved successfully", events);
   }
 }

@@ -27,7 +27,8 @@ export const eventService = {
   return formatEvent(event)
  },
 
- async getAllEvents() {
-  return await eventRepository.getAllEvents()
+ async getAllEvents(search?: string) {
+  const events = await eventRepository.getAllEvents(search)
+  return events.map(formatEvent)
  }
 }

@@ -17,7 +17,7 @@ export const eventListQuerySchema = z.object({
   .string()
   .trim()
   .optional()
-  .transform((value) => (value && value.length > 0 ? value : undefined))
+  .transform(value => (value && value.length > 0 ? value : undefined))
 })
 
 export type CreateEventInput = z.infer<typeof createEventSchema>
