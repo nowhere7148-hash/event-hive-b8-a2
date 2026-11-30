@@ -16,5 +16,10 @@ export const eventController = {
   ): Promise<void> {
     const events = await eventService.getAllEvents(req.query.search);
     sendSuccess(res, 200, "Events retrieved successfully", events);
+  },
+
+  async getEventById(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const event = await eventService.getEventById(req.params.id);
+    sendSuccess(res, 200, "Event retrieved successfully", event);
   }
 }

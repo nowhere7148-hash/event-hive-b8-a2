@@ -26,6 +26,11 @@ export interface EventRow {
   updated_at: Date
 }
 
+export interface EventWithOrganizerRow extends EventRow {
+  organizer_name: string;
+  organizer_email: string;
+}
+
 export const eventRepository = {
   async createEvent(data: CreateEventData): Promise<EventRow> {
     const result = await pool.query<EventRow>(`INSERT INTO events
@@ -66,5 +71,16 @@ export const eventRepository = {
       "SELECT * FROM events ORDER BY created_at DESC"
     );
     return result.rows
+  },
+  
+  async getEventWithOrganizerById(id: string): Promise<EventWithOrganizerRow | null> {
+    const result = await pool.query<EventWithOrganizerRow>(
+      `SELECT e.*, u.name AS organizer_name, u.email AS organizer_email
+       FROM events e
+       JOIN users u ON e.organizer_id = u.id
+       WHERE e.id = $1`,
+      [id]
+    );
+    return result.rows[0] ?? null
   }
 }
