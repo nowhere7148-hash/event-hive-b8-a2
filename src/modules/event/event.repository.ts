@@ -31,12 +31,34 @@ export interface EventWithOrganizerRow extends EventRow {
   organizer_email: string;
 }
 
+export interface EventUpdateFields {
+  title?: string | undefined
+  description?: string | undefined
+  category?: string | undefined
+  date?: string | undefined
+  location?: string | undefined
+  total_seats?: number | undefined
+  available_seats?: number | undefined
+  price?: number | undefined
+}
+
+const EVENT_UPDATABLE_COLUMNS: ReadonlySet<keyof EventUpdateFields> = new Set([
+  "title",
+  "description",
+  "category",
+  "date",
+  "location",
+  "total_seats",
+  "available_seats",
+  "price",
+])
+
 export const eventRepository = {
   async createEvent(data: CreateEventData): Promise<EventRow> {
-    const result = await pool.query<EventRow>(`INSERT INTO events
-        (title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8, NOW(), NOW())
-       RETURNING *`,
+    const result = await pool.query<EventRow>(`
+    INSERT INTO events                                       
+    (title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at)          
+    VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8, NOW(), NOW()) RETURNING *`,
       [
         data.title,
         data.description,
@@ -54,33 +76,62 @@ export const eventRepository = {
     }
     return eventData
   },
-
   async getAllEvents(search?: string): Promise<EventRow[]> {
     if (search) {
       const searchValue = `%${search}%`;
       const result = await pool.query<EventRow>(
-        `SELECT * FROM events
-         WHERE title ILIKE $1 OR description ILIKE $1
+        `SELECT *
+         FROM events
+         WHERE title ILIKE $1
+            OR description ILIKE $1
          ORDER BY created_at DESC`,
         [searchValue]
       );
       return result.rows
     }
-
     const result = await pool.query<EventRow>(
-      "SELECT * FROM events ORDER BY created_at DESC"
+      `SELECT * FROM events ORDER BY created_at DESC`
     );
     return result.rows
   },
-  
   async getEventWithOrganizerById(id: string): Promise<EventWithOrganizerRow | null> {
     const result = await pool.query<EventWithOrganizerRow>(
       `SELECT e.*, u.name AS organizer_name, u.email AS organizer_email
        FROM events e
-       JOIN users u ON e.organizer_id = u.id
+                JOIN users u ON e.organizer_id = u.id
        WHERE e.id = $1`,
       [id]
     );
     return result.rows[0] ?? null
+  },
+  async getEventById(id: string): Promise<EventRow | null> {
+    const result = await pool.query<EventRow>(
+      `SELECT * FROM events WHERE id = $1`,
+      [id]
+    );
+    return result.rows[0] ?? null;  
+  },
+  async updateEvent(
+    id: string,
+    fields: EventUpdateFields
+  ): Promise<EventRow | null> {
+    const updates = (
+      Object.entries(fields) as [keyof EventUpdateFields, unknown][]
+    ).filter(([key]) => EVENT_UPDATABLE_COLUMNS.has(key))
+    if (updates.length === 0) return null
+    const setClauses = updates.map(([key], i) => `${key} = $${i + 1}`)
+    const values = updates.map(([, value]) => value)
+    const result = await pool.query<EventRow>(
+      `UPDATE events
+       SET ${setClauses.join(", ")},
+           updated_at = NOW()
+       WHERE id = $${updates.length + 1} RETURNING *`,
+      [...values, id]
+    )
+    return result.rows[0] ?? null
+  },
+
+  async deleteEvent(id: string): Promise<void> {
+    await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
   }
 }

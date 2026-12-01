@@ -1,6 +1,5 @@
 
-
-interface ValidationIssue{
+export interface ValidationIssue{
   field: string,
   message: string
 }

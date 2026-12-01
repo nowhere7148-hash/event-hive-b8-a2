@@ -20,5 +20,21 @@ export const eventListQuerySchema = z.object({
   .transform(value => (value && value.length > 0 ? value : undefined))
 })
 
+export const updateEventSchema = z
+.object({
+  title: z.string().trim().min(1, "Title must be a non-empty string").optional(),
+  description: z.string().trim().min(1, "Description must be a non-empty string").optional(),
+  category: z.string().trim().min(1, "Category must be a non-empty string").optional(),
+  date: dateField.optional(),
+  location: z.string().trim().min(1, "Location must be a non-empty string").optional(),
+  total_seats: z.number().int().positive("Total seats must be greater than 0").optional(),
+  price: z.number().min(0, "Price must be 0 or greater").optional(),
+})
+.refine(data => Object.keys(data).length > 0, {
+  message: "At least one field is required to update",
+})
+
+
 export type CreateEventInput = z.infer<typeof createEventSchema>
 export type EventListQuery = z.infer<typeof eventListQuerySchema>
+export type UpdateEventInput = z.infer<typeof updateEventSchema>

@@ -1,5 +1,5 @@
-import type {CreateEventInput} from "./event.schema";
-import {eventRepository, type EventRow, type EventWithOrganizerRow} from "./event.repository";
+import type {CreateEventInput, UpdateEventInput} from "./event.schema";
+import {eventRepository, type EventRow, type EventUpdateFields, type EventWithOrganizerRow} from "./event.repository";
 import {AppError} from "../../utils/app.error";
 
 const formatEvent = (event: EventRow) => {
@@ -61,5 +61,38 @@ export const eventService = {
    throw new AppError(404, "Event not found");
   }
   return formatEventWithOrganizer(event)
+ },
+
+ async updateEvent(id: string, data: UpdateEventInput, userId: string) {
+  const event = await eventRepository.getEventById(id)
+  if (!event) {
+   throw new AppError(404, "Event not found");
+  }
+
+  if (event.organizer_id !== userId) {
+   throw new AppError(403, "Forbidden");
+  }
+
+  const updates: EventUpdateFields = { ...data }
+
+  const updatedEvent = await eventRepository.updateEvent(id, updates)
+  if (!updatedEvent) {
+   throw new AppError(404, "Event not found");
+  }
+  return formatEvent(updatedEvent)
+ },
+
+ async deleteEvent(id: string, userId: string) {
+  const event = await eventRepository.getEventById(id);
+  if (!event) {
+   throw new AppError(404, "Event not found");
+  }
+
+  if (event.organizer_id !== userId) {
+   throw new AppError(403, "Forbidden");
+  }
+
+  await eventRepository.deleteEvent(id);
+  return null;
  }
 }
