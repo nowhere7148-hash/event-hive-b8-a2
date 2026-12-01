@@ -5,3 +5,4 @@ import {bookingController} from "./booking.controller";
 export const bookingRoutes: Router = Router()
 
 bookingRoutes.post('/', authenticate, bookingController.createBooking)
+bookingRoutes.get('/', authenticate, bookingController.createBooking)
