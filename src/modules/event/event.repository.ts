@@ -1,4 +1,5 @@
 import {pool} from "../../config/db";
+import {EventRuleError} from "./event.errors";
 
 interface CreateEventData {
   title: string
@@ -115,8 +116,27 @@ export const eventRepository = {
     id: string,
     fields: EventUpdateFields
   ): Promise<EventRow | null> {
+    const fieldsToWrite: EventUpdateFields = { ...fields };
+
+    if (fieldsToWrite.total_seats !== undefined) {
+      const soldResult = await pool.query<{ sold: string }>(
+        `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+             FROM bookings
+            WHERE event_id = $1 AND status = 'confirmed'`,
+        [id]
+      );
+      const available_seats =
+        fieldsToWrite.total_seats - Number(soldResult.rows[0]?.sold);
+
+      if (available_seats < 0) {
+        throw new EventRuleError("SEATS_EXCEEDED");
+      }
+
+      fieldsToWrite.available_seats = available_seats;
+    }
+
     const updates = (
-      Object.entries(fields) as [keyof EventUpdateFields, unknown][]
+      Object.entries(fieldsToWrite) as [keyof EventUpdateFields, unknown][]
     ).filter(([key]) => EVENT_UPDATABLE_COLUMNS.has(key))
     if (updates.length === 0) return null
     const setClauses = updates.map(([key], i) => `${key} = $${i + 1}`)
