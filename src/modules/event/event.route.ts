@@ -10,4 +10,4 @@ eventRoutes.post('/', authenticate, authorize("organizer"), validate({ body: cre
 eventRoutes.get('/', validate({ query: eventListQuerySchema }), eventController.getAllEvents)
 eventRoutes.get('/:id', validate({ params: eventIdParamSchema }), eventController.getEventById)
 eventRoutes.patch('/:id', authenticate, authorize("organizer"), validate({ params: eventIdParamSchema, body: updateEventSchema }), eventController.updateEvent)
-eventRoutes.delete('/:id', authenticate, authorize("organizer"), eventController.deleteEvent)
+eventRoutes.delete('/:id', authenticate, authorize("organizer"), validate({ params: eventIdParamSchema }), eventController.deleteEvent)
