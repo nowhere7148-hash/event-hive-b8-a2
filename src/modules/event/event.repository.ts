@@ -133,5 +133,24 @@ export const eventRepository = {
 
   async deleteEvent(id: string): Promise<void> {
     await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
+  },
+
+  async getConfirmedTicketsSold(eventId: string): Promise<number> {
+    const result = await pool.query<{ sold: string | null }>(
+      `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+       FROM bookings
+       WHERE event_id = $1 AND status = 'confirmed'`,
+      [eventId]
+    );
+    return Number(result.rows[0]?.sold ?? 0);
+  },
+
+  async hasConfirmedBookings(eventId: string): Promise<boolean> {
+    const result = await pool.query<{ count: string }>(
+      `SELECT COUNT(*) AS count FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
+      [eventId]
+    );
+    return Number(result.rows[0]?.count ?? 0) > 0;
   }
+
 }

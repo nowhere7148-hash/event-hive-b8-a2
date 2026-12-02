@@ -26,6 +26,20 @@ export interface EventForBookingRow {
   organizer_id: string;
 }
 
+export interface BookingWithEventRow {
+  id: string;
+  event_id: string;
+  attendee_id: string;
+  tickets_booked: number;
+  total_price: string;
+  status: string;
+  created_at: Date;
+  updated_at: Date;
+  event_title: string;
+  event_date: Date;
+  event_location: string;
+}
+
 export const bookingRepository = {
   async createBooking(data: CreateBookingData): Promise<BookingRow> {
     const eventResult = await pool.query<EventForBookingRow>(
@@ -63,5 +77,70 @@ export const bookingRepository = {
     }
     return booking
 
+  },
+
+  async getUserBookings(userId: string): Promise<BookingWithEventRow[]> {
+    const result = await pool.query<BookingWithEventRow>(
+      `SELECT b.*, e.title AS event_title, e.date AS event_date, e.location AS event_location
+       FROM bookings b
+       JOIN events e ON b.event_id = e.id
+       WHERE b.attendee_id = $1
+       ORDER BY b.created_at DESC`,
+      [userId]
+    );
+    return result.rows;
+  },
+
+  async getBookingById(id: string): Promise<BookingRow | null> {
+    const result = await pool.query<BookingRow>(
+      "SELECT * FROM bookings WHERE id = $1",
+      [id]
+    );
+    return result.rows[0] ?? null;
+  },
+
+  async cancelBooking(bookingId: string): Promise<BookingRow> {
+
+      const bookingResult = await pool.query<BookingRow>(
+        "SELECT * FROM bookings WHERE id = $1 FOR UPDATE",
+        [bookingId]
+      );
+      const booking = bookingResult.rows[0];
+      if (!booking) {
+        throw new BookingRuleError("NOT_FOUND");
+      }
+
+      if (booking.status === "cancelled") {
+        throw new BookingRuleError("ALREADY_CANCELLED");
+      }
+
+      const eventResult = await pool.query<{ date: Date }>(
+        "SELECT date FROM events WHERE id = $1 FOR UPDATE",
+        [booking.event_id]
+      );
+      const event = eventResult.rows[0];
+      if (!event) {
+        throw new BookingRuleError("EVENT_NOT_FOUND");
+      }
+
+      if (new Date(event.date).getTime() <= Date.now()) {
+        throw new BookingRuleError("EVENT_PASSED");
+      }
+
+      await pool.query(
+        "UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2",
+        [booking.tickets_booked, booking.event_id]
+      );
+
+      const updatedResult = await pool.query<BookingRow>(
+        "UPDATE bookings SET status = 'cancelled', updated_at = NOW() WHERE id = $1 RETURNING *",
+        [bookingId]
+      );
+
+      const updated = updatedResult.rows[0];
+      if (!updated) {
+        throw new Error('failed updated')
+      }
+      return updated
   }
 }
