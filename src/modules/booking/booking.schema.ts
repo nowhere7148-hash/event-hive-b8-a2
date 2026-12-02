@@ -6,4 +6,8 @@ export const createBookingSchema = z.object({
   tickets_booked: z.number().int().positive("Tickets booked must be greater than 0"),
 })
 
+export const bookingIdParamSchema = z.object({
+  id: z.uuid("Invalid booking id"),
+})
+
 export type CreateBookingInput = z.infer<typeof createBookingSchema>

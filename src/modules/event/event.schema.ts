@@ -34,6 +34,10 @@ export const updateEventSchema = z
   message: "At least one field is required to update",
 })
 
+export const eventIdParamSchema = z.object({
+  id: z.uuid("Invalid event id"),
+})
+
 
 export type CreateEventInput = z.infer<typeof createEventSchema>
 export type EventListQuery = z.infer<typeof eventListQuerySchema>

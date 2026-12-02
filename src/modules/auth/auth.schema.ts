@@ -16,14 +16,14 @@ const emailField = z
 .min(1, "Email is required")
 .pipe(z.email({ error: "Invalid email format" }))
 
-const signupSchema = z.object({
+export const signupSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   email: emailField,
   password: z.string().min(1, 'Password is required'),
   role: z.preprocess(emptyToUndefined, roleSchema)
 })
 
-const loginSchema = z.object({
+export const loginSchema = z.object({
   email: emailField,
   password: z.string().min(1, "Password is required")
 })
