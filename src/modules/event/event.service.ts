@@ -67,7 +67,7 @@ export const eventService = {
    throw new AppError(404, "Event not found");
   }
   if (event.organizer_id !== userId) {
-   throw new AppError(403, "Forbidden");
+   throw new AppError(403, "Not the owner");
   }
   const updates: EventUpdateFields = {...data};
   if (updates.total_seats !== undefined) {
@@ -103,7 +103,7 @@ export const eventService = {
    throw new AppError(404, "Event not found");
   }
   if (event.organizer_id !== userId) {
-   throw new AppError(403, "Forbidden");
+   throw new AppError(403, "Not the owner");
   }
   const hasConfirmed = await eventRepository.hasConfirmedBookings(id);
   if (hasConfirmed) {
