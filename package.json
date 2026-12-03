@@ -2,10 +2,10 @@
   "name": "B8A2",
   "version": "1.0.0",
   "description": "Event Hive - Event Management & Ticketing REST API",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@10.18.0",
   "main": "dist/server.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22 <27"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",

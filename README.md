@@ -107,9 +107,9 @@ src/
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22+ (Render pins `22.22.0` via `.node-version`)
 - PostgreSQL 13+ (a local instance or a cloud provider such as Neon / Supabase / Railway)
-- `pnpm` (or `npm` / `yarn`)
+- `pnpm` 10+ (or `npm` / `yarn`)
 
 ### Installation
 
@@ -707,7 +707,7 @@ The repository includes a [`render.yaml`](./render.yaml) blueprint, so it can be
 1. Push the repository to GitHub.
 2. In Render, click **New → Blueprint** and select the repository.
 3. Render reads `render.yaml` and configures:
-   - **Build command:** `NODE_ENV=development pnpm install --frozen-lockfile && pnpm build`
+   - **Build command:** `pnpm install --frozen-lockfile && pnpm build`
    - **Start command:** `pnpm start`
 4. Set the required environment variables in the dashboard:
    - `DATABASE_URL` — PostgreSQL connection string (Neon, Supabase, Render Postgres, etc.)
@@ -720,7 +720,7 @@ The repository includes a [`render.yaml`](./render.yaml) blueprint, so it can be
 | Setting            | Value                                                          |
 | ------------------ | -------------------------------------------------------------- |
 | Environment        | Node                                                           |
-| Build command      | `NODE_ENV=development pnpm install --frozen-lockfile && pnpm build` |
+| Build command      | `pnpm install --frozen-lockfile && pnpm build` |
 | Start command      | `pnpm start`                                                   |
 | Health check path  | `/`                                                            |
 

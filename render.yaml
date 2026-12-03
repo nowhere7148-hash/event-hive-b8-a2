@@ -3,12 +3,12 @@ services:
     name: event-hive-api
     runtime: node
     plan: free
-    buildCommand: NODE_ENV=development pnpm install --frozen-lockfile && pnpm build
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
     startCommand: pnpm start
     healthCheckPath: /
     envVars:
       - key: NODE_VERSION
-        value: "22"
+        value: "22.22.0"
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
