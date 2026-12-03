@@ -1,8 +1,8 @@
 import {Router} from "express";
-import {authenticate} from "../../middleware/auth.middleware";
-import {bookingController} from "./booking.controller";
-import {validate} from "../../middleware/validate.middleware";
-import {bookingIdParamSchema, createBookingSchema} from "./booking.schema";
+import {authenticate} from "../../middleware/auth.middleware.js";
+import {bookingController} from "./booking.controller.js";
+import {validate} from "../../middleware/validate.middleware.js";
+import {bookingIdParamSchema, createBookingSchema} from "./booking.schema.js";
 
 export const bookingRoutes: Router = Router()
 

@@ -1,5 +1,5 @@
-import {pool} from "../../config/db";
-import {BookingRuleError} from "./booking.errors";
+import {pool} from "../../config/db.js";
+import {BookingRuleError} from "./booking.errors.js";
 
 export interface CreateBookingData {
   event_id: string

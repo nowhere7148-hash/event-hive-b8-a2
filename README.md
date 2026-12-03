@@ -24,6 +24,7 @@ A production-style REST API for creating, discovering and booking events, built 
   - [Bookings](#-bookings)
 - [Error Handling](#-error-handling)
 - [Available Scripts](#-available-scripts)
+- [Deploying to Render](#️-deploying-to-render)
 
 ---
 
@@ -688,11 +689,44 @@ All errors flow through a single global middleware and share a consistent shape:
 
 ## 📜 Available Scripts
 
-| Command     | Description                                  |
-| ----------- | -------------------------------------------- |
-| `pnpm dev`  | Start the server in watch mode using `tsx`   |
+| Command         | Description                                              |
+| --------------- | -------------------------------------------------------- |
+| `pnpm dev`      | Start the server in watch mode using `tsx`               |
+| `pnpm build`    | Compile TypeScript to JavaScript in `dist/`              |
+| `pnpm typecheck`| Type-check without emitting files                        |
+| `pnpm start`    | Run the compiled production server (`dist/server.js`)    |
 
-> TypeScript can be compiled with `tsc` (configured via `tsconfig.json`, output to `dist/`). No production start script is defined yet; add one such as `"build": "tsc"` and `"start": "node dist/server.js"` if you need it.
+---
+
+## ☁️ Deploying to Render
+
+The repository includes a [`render.yaml`](./render.yaml) blueprint, so it can be deployed as a **Node Web Service**.
+
+### Option A — Blueprint (recommended)
+
+1. Push the repository to GitHub.
+2. In Render, click **New → Blueprint** and select the repository.
+3. Render reads `render.yaml` and configures:
+   - **Build command:** `NODE_ENV=development pnpm install --frozen-lockfile && pnpm build`
+   - **Start command:** `pnpm start`
+4. Set the required environment variables in the dashboard:
+   - `DATABASE_URL` — PostgreSQL connection string (Neon, Supabase, Render Postgres, etc.)
+   - `JWT_SECRET` — a long random string
+   - `JWT_EXPIRES_IN` — e.g. `7d` (already defaulted in the blueprint)
+5. Click **Apply** / **Create Web Service**.
+
+### Option B — Manual Web Service
+
+| Setting            | Value                                                          |
+| ------------------ | -------------------------------------------------------------- |
+| Environment        | Node                                                           |
+| Build command      | `NODE_ENV=development pnpm install --frozen-lockfile && pnpm build` |
+| Start command      | `pnpm start`                                                   |
+| Health check path  | `/`                                                            |
+
+> **Important:** the service must bind to `0.0.0.0` and use the `PORT` Render provides. The app already reads `PORT` from the environment and binds to all interfaces.
+>
+> Use a hosted PostgreSQL database. The schema is created automatically on boot, so no manual migration step is required. If your provider requires SSL, include it in the connection string (for example `?sslmode=require`).
 
 ---
 

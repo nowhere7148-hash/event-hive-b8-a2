@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
-import {AppError} from "../utils/app.error";
+import {AppError} from "../utils/app.error.js";
 import jwt from "jsonwebtoken";
-import {env} from "../config/env";
-import type {AuthUser, UserRole} from "../types/auth";
+import {env} from "../config/env.js";
+import type {AuthUser, UserRole} from "../types/auth.js";
 
 export const authenticate = (req: Request, _res: Response, next: NextFunction): void => {
   try {

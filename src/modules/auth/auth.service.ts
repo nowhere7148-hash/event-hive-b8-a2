@@ -1,9 +1,9 @@
-import type {LoginInput, SignupInput} from "./auth.schema";
-import {authRepository} from "./auth.repository";
-import {AppError} from "../../utils/app.error";
+import type {LoginInput, SignupInput} from "./auth.schema.js";
+import {authRepository} from "./auth.repository.js";
+import {AppError} from "../../utils/app.error.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import {env} from "../../config/env";
+import {env} from "../../config/env.js";
 
 export const authService = {
   async signup(data: SignupInput) {

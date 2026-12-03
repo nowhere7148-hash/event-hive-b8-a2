@@ -1,8 +1,8 @@
-import {sendSuccess} from "../../utils/response";
+import {sendSuccess} from "../../utils/response.js";
 import type { Request, Response } from "express";
-import {eventService} from "./event.service";
-import {currentUser} from "../../middleware/auth.middleware";
-import type {EventListQuery} from "./event.schema";
+import {eventService} from "./event.service.js";
+import {currentUser} from "../../middleware/auth.middleware.js";
+import type {EventListQuery} from "./event.schema.js";
 
 export const eventController = {
   async createEvent(req: Request, res: Response): Promise<void> {

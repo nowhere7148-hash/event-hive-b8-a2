@@ -1,5 +1,5 @@
-import {pool} from "../../config/db";
-import {EventRuleError} from "./event.errors";
+import {pool} from "../../config/db.js";
+import {EventRuleError} from "./event.errors.js";
 
 interface CreateEventData {
   title: string

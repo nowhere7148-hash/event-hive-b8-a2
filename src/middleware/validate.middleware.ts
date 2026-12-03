@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ZodType } from "zod";
-import {AppError, type ValidationIssue} from "../utils/app.error";
+import {AppError, type ValidationIssue} from "../utils/app.error.js";
 
 const SOURCES = ["body", "query", "params"] as const
 

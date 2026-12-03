@@ -1,7 +1,7 @@
-import {currentUser} from "../../middleware/auth.middleware";
-import {sendSuccess} from "../../utils/response";
+import {currentUser} from "../../middleware/auth.middleware.js";
+import {sendSuccess} from "../../utils/response.js";
 import type { Request, Response } from "express";
-import {bookingService} from "./booking.service";
+import {bookingService} from "./booking.service.js";
 
 export const bookingController = {
   async createBooking(req: Request, res: Response): Promise<void> {

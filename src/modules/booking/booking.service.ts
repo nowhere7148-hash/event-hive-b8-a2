@@ -1,7 +1,7 @@
-import type {CreateBookingInput} from "./booking.schema";
-import {bookingRepository, type BookingRow} from "./booking.repository";
-import {type BookingRuleCode, BookingRuleError} from "./booking.errors";
-import {AppError} from "../../utils/app.error";
+import type {CreateBookingInput} from "./booking.schema.js";
+import {bookingRepository, type BookingRow} from "./booking.repository.js";
+import {type BookingRuleCode, BookingRuleError} from "./booking.errors.js";
+import {AppError} from "../../utils/app.error.js";
 
 const formatBooking = (booking: BookingRow) => {
   return {

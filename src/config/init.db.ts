@@ -1,4 +1,4 @@
-import {pool} from "./db";
+import {pool} from "./db.js";
 
 const schemaStatements: string[] = [`
  CREATE TABLE IF NOT EXISTS users (

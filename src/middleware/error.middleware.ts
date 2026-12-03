@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express"
-import {AppError} from "../utils/app.error";
+import {AppError} from "../utils/app.error.js";
 
 export const errorMiddleware = (err: unknown, _req: Request, res: Response, _next: NextFunction): void => {
   if (err instanceof AppError) {

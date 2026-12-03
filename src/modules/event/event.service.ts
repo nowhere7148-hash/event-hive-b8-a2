@@ -1,7 +1,7 @@
-import type {CreateEventInput, UpdateEventInput} from "./event.schema";
-import {eventRepository, type EventRow, type EventUpdateFields, type EventWithOrganizerRow} from "./event.repository";
-import {AppError} from "../../utils/app.error";
-import {EventRuleError} from "./event.errors";
+import type {CreateEventInput, UpdateEventInput} from "./event.schema.js";
+import {eventRepository, type EventRow, type EventUpdateFields, type EventWithOrganizerRow} from "./event.repository.js";
+import {AppError} from "../../utils/app.error.js";
+import {EventRuleError} from "./event.errors.js";
 
 const formatEvent = (event: EventRow) => {
  return {

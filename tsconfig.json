@@ -7,8 +7,8 @@
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "esnext",
-    "target": "esnext",
+    "module": "nodenext",
+    "target": "es2022",
 //    "types": [],
     // For nodejs:
     // "lib": ["esnext"],
@@ -19,7 +19,7 @@
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
-    "moduleResolution": "bundler",
+    "moduleResolution": "nodenext",
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,

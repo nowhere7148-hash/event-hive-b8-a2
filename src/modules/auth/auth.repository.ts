@@ -1,5 +1,5 @@
-import type {UserRole} from "../../types/auth";
-import {pool} from "../../config/db";
+import type {UserRole} from "../../types/auth.js";
+import {pool} from "../../config/db.js";
 
 interface UserRow {
   id: string,

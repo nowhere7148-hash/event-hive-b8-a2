@@ -1,21 +1,24 @@
-import {app} from "./app";
-import {env} from "./config/env";
-import {initDatabase} from "./config/init.db";
+import {app} from "./app.js";
+import {env} from "./config/env.js";
+import {initDatabase} from "./config/init.db.js";
 
 const startServer = async (): Promise<void> => {
- try {
-   await initDatabase()
-   console.log('database connected')
-   app.listen(env.port, (error) => {
-     if (error) {
-       console.error("Failed to start server", error)
-       process.exit(1)
-     }
-     console.log(`server connected ${env.port}`)
-   })
- } catch (err) {
-   console.error(err)
-   
- }
+  try {
+    await initDatabase()
+    console.log('database connected')
+
+    const server = app.listen(env.port, '0.0.0.0', () => {
+      console.log(`server connected ${env.port}`)
+    })
+
+    server.on('error', (error) => {
+      console.error('Failed to start server', error)
+      process.exit(1)
+    })
+  } catch (err) {
+    console.error('Failed to initialize database', err)
+    process.exit(1)
+  }
 }
-startServer()
+
+void startServer()
