@@ -720,10 +720,13 @@ The repository includes a [`render.yaml`](./render.yaml) blueprint, so it can be
 | Setting            | Value                                                          |
 | ------------------ | -------------------------------------------------------------- |
 | Environment        | Node                                                           |
-| Build command      | `pnpm install --frozen-lockfile && pnpm build` |
+| Root Directory     | *(leave blank — the repository root)*                          |
+| Build command      | `pnpm install --frozen-lockfile && pnpm build`                 |
 | Start command      | `pnpm start`                                                   |
 | Health check path  | `/`                                                            |
 
+> **Do not set Root Directory to `src/`.** All project config lives at the repository root, and Render neither detects the lockfile nor auto-deploys changes outside the Root Directory.
+>
 > **Important:** the service must bind to `0.0.0.0` and use the `PORT` Render provides. The app already reads `PORT` from the environment and binds to all interfaces.
 >
 > Use a hosted PostgreSQL database. The schema is created automatically on boot, so no manual migration step is required. If your provider requires SSL, include it in the connection string (for example `?sslmode=require`).
