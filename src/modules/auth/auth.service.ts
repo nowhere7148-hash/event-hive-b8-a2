@@ -11,7 +11,7 @@ export const authService = {
     if (existingUser) {
       throw new AppError(409, 'Email already registered')
     }
-    const hashedPassword = await bcrypt.hash(data.password, 10)
+    const hashedPassword = await bcrypt.hash(data.password, 12)
     const user = await authRepository.createUser(data.name, data.email, hashedPassword, data.role)
     return {
       id: user.id,
