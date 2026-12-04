@@ -1,6 +1,7 @@
 import {app} from "./app.js";
 import {env} from "./config/env.js";
 import {initDatabase} from "./config/init.db.js";
+import {pool} from "./config/db.js";
 
 const startServer = async (): Promise<void> => {
   try {
@@ -15,6 +16,16 @@ const startServer = async (): Promise<void> => {
       console.error('Failed to start server', error)
       process.exit(1)
     })
+
+    const shutdown = (): void => {
+      console.log('shutting down...')
+      server.close(() => {
+        void pool.end().then(() => process.exit(0))
+      })
+    }
+
+    process.on('SIGTERM', shutdown)
+    process.on('SIGINT', shutdown)
   } catch (err) {
     console.error('Failed to initialize database', err)
     process.exit(1)
