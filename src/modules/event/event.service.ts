@@ -1,7 +1,6 @@
 import type {CreateEventInput, UpdateEventInput} from "./event.schema.js";
 import {eventRepository, type EventRow, type EventUpdateFields, type EventWithOrganizerRow} from "./event.repository.js";
 import {AppError} from "../../utils/app.error.js";
-import {EventRuleError} from "./event.errors.js";
 
 const formatEvent = (event: EventRow) => {
  return {
@@ -71,31 +70,21 @@ export const eventService = {
   }
   const updates: EventUpdateFields = {...data}
   if (updates.total_seats !== undefined) {
-   const new_total_seats = updates.total_seats
    const sold = await eventRepository.getConfirmedTicketsSold(id)
-   const available_seats = new_total_seats - sold
-   if (available_seats < 0) {
+   const availableSeats = updates.total_seats - sold
+   if (availableSeats < 0) {
     throw new AppError(
       400,
       "Total seats cannot be lower than tickets already sold"
     )
    }
+   updates.available_seats = availableSeats
   }
-  try {
-   const updatedEvent = await eventRepository.updateEvent(id, updates)
-   if (!updatedEvent) {
-    throw new AppError(404, "Event not found")
-   }
-   return formatEvent(updatedEvent)
-  } catch (error) {
-   if (error instanceof EventRuleError && error.code === "SEATS_EXCEEDED") {
-    throw new AppError(
-      400,
-      "Total seats cannot be lower than tickets already sold"
-    );
-   }
-   throw error
+  const updatedEvent = await eventRepository.updateEvent(id, updates)
+  if (!updatedEvent) {
+   throw new AppError(404, "Event not found")
   }
+  return formatEvent(updatedEvent)
  },
  async deleteEvent(id: string, userId: string) {
   const event = await eventRepository.getEventById(id)

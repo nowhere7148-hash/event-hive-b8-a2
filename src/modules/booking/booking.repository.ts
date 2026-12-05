@@ -1,6 +1,13 @@
 import {pool} from "../../config/db.js";
 import {BookingRuleError} from "./booking.errors.js";
 
+const adjustAvailableSeats = async (eventId: string, delta: number): Promise<void> => {
+  await pool.query(
+    `UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2`,
+    [delta, eventId]
+  )
+}
+
 export interface CreateBookingData {
   event_id: string
   attendee_id: string
@@ -61,10 +68,7 @@ export const bookingRepository = {
       throw new BookingRuleError("INSUFFICIENT_SEATS")
     }
     const totalPrice = Number(event.price) * data.tickets_booked
-    await pool.query(
-      `UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2`,
-      [data.tickets_booked, data.event_id]
-    )
+    await adjustAvailableSeats(data.event_id, -data.tickets_booked)
     const bookingResult = await pool.query<BookingRow>(
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at)
          VALUES ($1, $2, $3, $4, 'confirmed', NOW(), NOW())
@@ -127,10 +131,7 @@ export const bookingRepository = {
         throw new BookingRuleError("EVENT_PASSED")
       }
 
-      await pool.query(
-        `UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2`,
-        [booking.tickets_booked, booking.event_id]
-      );
+      await adjustAvailableSeats(booking.event_id, booking.tickets_booked)
 
       const updatedResult = await pool.query<BookingRow>(
         `UPDATE bookings SET status = 'cancelled', updated_at = NOW() WHERE id = $1 RETURNING *`,

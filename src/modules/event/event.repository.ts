@@ -1,5 +1,14 @@
 import {pool} from "../../config/db.js";
-import {EventRuleError} from "./event.errors.js";
+
+const getSoldSeats = async (eventId: string): Promise<number> => {
+  const result = await pool.query<{ sold: string | null }>(
+    `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+     FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'`,
+    [eventId]
+  )
+  return Number(result.rows[0]?.sold ?? 0)
+}
 
 interface CreateEventData {
   title: string
@@ -118,23 +127,6 @@ export const eventRepository = {
   ): Promise<EventRow | null> {
     const fieldsToWrite: EventUpdateFields = { ...fields }
 
-    if (fieldsToWrite.total_seats !== undefined) {
-      const soldResult = await pool.query<{ sold: string }>(
-        `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
-             FROM bookings
-            WHERE event_id = $1 AND status = 'confirmed'`,
-        [id]
-      )
-      const available_seats =
-        fieldsToWrite.total_seats - Number(soldResult.rows[0]?.sold)
-
-      if (available_seats < 0) {
-        throw new EventRuleError("SEATS_EXCEEDED")
-      }
-
-      fieldsToWrite.available_seats = available_seats
-    }
-
     const updates = (
       Object.entries(fieldsToWrite) as [keyof EventUpdateFields, unknown][]
     ).filter(([key]) => EVENT_UPDATABLE_COLUMNS.has(key))
@@ -156,21 +148,11 @@ export const eventRepository = {
   },
 
   async getConfirmedTicketsSold(eventId: string): Promise<number> {
-    const result = await pool.query<{ sold: string | null }>(
-      `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
-       FROM bookings
-       WHERE event_id = $1 AND status = 'confirmed'`,
-      [eventId]
-    )
-    return Number(result.rows[0]?.sold ?? 0)
+    return getSoldSeats(eventId)
   },
 
   async hasConfirmedBookings(eventId: string): Promise<boolean> {
-    const result = await pool.query<{ count: string }>(
-      `SELECT COUNT(*) AS count FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
-      [eventId]
-    )
-    return Number(result.rows[0]?.count ?? 0) > 0
+    return (await getSoldSeats(eventId)) > 0
   }
 
 }
