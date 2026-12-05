@@ -32,8 +32,8 @@ const BOOKING_RULE_ERRORS: Record<
 }
 
 const toAppError = (code: BookingRuleCode): AppError => {
-  const { status, message } = BOOKING_RULE_ERRORS[code];
-  return new AppError(status, message);
+  const { status, message } = BOOKING_RULE_ERRORS[code]
+  return new AppError(status, message)
 }
 
 export const bookingService = {
@@ -66,31 +66,31 @@ export const bookingService = {
       total_price: Number(b.total_price).toFixed(2),
       status: b.status,
       created_at: b.created_at
-    }));
+    }))
   },
 
   async cancelBooking(id: string, userId: string) {
-    const booking = await bookingRepository.getBookingById(id);
+    const booking = await bookingRepository.getBookingById(id)
     if (!booking) {
-      throw new AppError(404, "Booking not found");
+      throw new AppError(404, "Booking not found")
     }
 
     if (booking.attendee_id !== userId) {
-      throw new AppError(403, "Booking belongs to another user");
+      throw new AppError(403, "Booking belongs to another user")
     }
 
     if (booking.status === "cancelled") {
-      throw new AppError(409, "Booking is already cancelled");
+      throw new AppError(409, "Booking is already cancelled")
     }
 
     try {
-      const cancelled = await bookingRepository.cancelBooking(id);
-      return formatBooking(cancelled);
+      const cancelled = await bookingRepository.cancelBooking(id)
+      return formatBooking(cancelled)
     } catch (error) {
       if (error instanceof BookingRuleError) {
-        throw toAppError(error.code);
+        throw toAppError(error.code)
       }
-      throw error;
+      throw error
     }
   }
 }

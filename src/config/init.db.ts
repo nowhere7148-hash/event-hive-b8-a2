@@ -41,6 +41,6 @@ const schemaStatements: string[] = [`
 
 export const initDatabase = async (): Promise<void> => {
   for (const statement of schemaStatements) {
-    await pool.query(statement);
+    await pool.query(statement)
   }
 }

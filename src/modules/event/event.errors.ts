@@ -1,10 +1,10 @@
-export type EventRuleCode = "NOT_FOUND" | "SEATS_EXCEEDED";
+export type EventRuleCode = "NOT_FOUND" | "SEATS_EXCEEDED"
 
 export class EventRuleError extends Error {
-  readonly code: EventRuleCode;
+  readonly code: EventRuleCode
 
   constructor(code: EventRuleCode) {
-    super(code);
-    this.code = code;
+    super(code)
+    this.code = code
   }
 }

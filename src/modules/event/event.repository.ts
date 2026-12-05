@@ -102,7 +102,7 @@ export const eventRepository = {
                 JOIN users u ON e.organizer_id = u.id
        WHERE e.id = $1`,
       [id]
-    );
+    )
     return result.rows[0] ?? null
   },
   async getEventById(id: string): Promise<EventRow | null> {
@@ -110,13 +110,13 @@ export const eventRepository = {
       `SELECT * FROM events WHERE id = $1`,
       [id]
     );
-    return result.rows[0] ?? null;
+    return result.rows[0] ?? null
   },
   async updateEvent(
     id: string,
     fields: EventUpdateFields
   ): Promise<EventRow | null> {
-    const fieldsToWrite: EventUpdateFields = { ...fields };
+    const fieldsToWrite: EventUpdateFields = { ...fields }
 
     if (fieldsToWrite.total_seats !== undefined) {
       const soldResult = await pool.query<{ sold: string }>(
@@ -124,15 +124,15 @@ export const eventRepository = {
              FROM bookings
             WHERE event_id = $1 AND status = 'confirmed'`,
         [id]
-      );
+      )
       const available_seats =
-        fieldsToWrite.total_seats - Number(soldResult.rows[0]?.sold);
+        fieldsToWrite.total_seats - Number(soldResult.rows[0]?.sold)
 
       if (available_seats < 0) {
-        throw new EventRuleError("SEATS_EXCEEDED");
+        throw new EventRuleError("SEATS_EXCEEDED")
       }
 
-      fieldsToWrite.available_seats = available_seats;
+      fieldsToWrite.available_seats = available_seats
     }
 
     const updates = (
@@ -152,7 +152,7 @@ export const eventRepository = {
   },
 
   async deleteEvent(id: string): Promise<void> {
-    await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
+    await pool.query(`DELETE FROM events WHERE id = $1`, [id])
   },
 
   async getConfirmedTicketsSold(eventId: string): Promise<number> {
@@ -161,16 +161,16 @@ export const eventRepository = {
        FROM bookings
        WHERE event_id = $1 AND status = 'confirmed'`,
       [eventId]
-    );
-    return Number(result.rows[0]?.sold ?? 0);
+    )
+    return Number(result.rows[0]?.sold ?? 0)
   },
 
   async hasConfirmedBookings(eventId: string): Promise<boolean> {
     const result = await pool.query<{ count: string }>(
       `SELECT COUNT(*) AS count FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
       [eventId]
-    );
-    return Number(result.rows[0]?.count ?? 0) > 0;
+    )
+    return Number(result.rows[0]?.count ?? 0) > 0
   }
 
 }

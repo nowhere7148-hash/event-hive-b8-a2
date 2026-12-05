@@ -29,7 +29,7 @@ export const eventController = {
   },
 
   async deleteEvent(req: Request<{ id: string }>, res: Response): Promise<void> {
-    await eventService.deleteEvent(req.params.id, currentUser(req).id);
-    sendSuccess(res, 200, "Event deleted successfully");
+    await eventService.deleteEvent(req.params.id, currentUser(req).id)
+    sendSuccess(res, 200, "Event deleted successfully")
   }
 }

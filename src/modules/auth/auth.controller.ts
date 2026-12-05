@@ -8,7 +8,7 @@ export const authController = {
     sendSuccess(res, 201, "User registered successfully", user)
   },
   async login(req: Request, res: Response): Promise<void> {
-    const result = await authService.login(req.body);
-    sendSuccess(res, 200, "Login successful", result);
+    const result = await authService.login(req.body)
+    sendSuccess(res, 200, "Login successful", result)
   },
 }

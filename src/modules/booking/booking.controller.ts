@@ -11,8 +11,8 @@ export const bookingController = {
   },
 
   async getUserBookings(req: Request, res: Response): Promise<void> {
-    const bookings = await bookingService.getUserBookings(currentUser(req).id);
-    sendSuccess(res, 200, "Bookings retrieved successfully", bookings);
+    const bookings = await bookingService.getUserBookings(currentUser(req).id)
+    sendSuccess(res, 200, "Bookings retrieved successfully", bookings)
   },
 
   async cancelBooking(req: Request<{ id: string }>, res: Response): Promise<void> {
@@ -20,6 +20,6 @@ export const bookingController = {
       req.params.id,
       currentUser(req).id
     );
-    sendSuccess(res, 200, "Booking cancelled successfully", booking);
+    sendSuccess(res, 200, "Booking cancelled successfully", booking)
   }
 }
