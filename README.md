@@ -731,6 +731,13 @@ The repository includes a [`render.yaml`](./render.yaml) blueprint, so it can be
 >
 > Use a hosted PostgreSQL database. The schema is created automatically on boot, so no manual migration step is required. If your provider requires SSL, include it in the connection string (for example `?sslmode=require`).
 
+### Ping the deployed service every 5 minutes
+
+1. In GitHub, go to **Settings → Secrets and variables → Actions → Variables** and create `RENDER_URL` with your public Render base URL (e.g. `https://your-service.onrender.com`). Do not include `/health` in the variable.
+2. Push [the workflow](.github/workflows/render-ping.yml) to your default branch. In **Actions → Render Ping**, click **Run workflow** to test it once.
+
+GitHub Actions sends an HTTP request to `/health` on a 5-minute schedule. Scheduled runs can be delayed, and runs on private repositories count toward their Actions minutes.
+
 ---
 
 ## 📝 License
