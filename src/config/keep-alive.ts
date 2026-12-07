@@ -22,14 +22,6 @@ const pingHealth = async (baseUrl: string): Promise<void> => {
   }
 }
 
-/**
- * Periodically pings this service's own /health endpoint.
- *
- * Render (and similar hosts) stop free instances after ~15 minutes without
- * traffic. A sleeping process cannot wake itself, so this only prevents an
- * already-running instance from going idle. Cold starts after a deploy or a
- * platform restart are still expected.
- */
 export const startKeepAlive = (): void => {
   const url = env.keepAliveUrl
   if (!url || timer) return

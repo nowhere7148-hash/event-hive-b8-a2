@@ -2,9 +2,17 @@
 
 A production-style REST API for creating, discovering and booking events, built with **Express 5**, **TypeScript**, **PostgreSQL** and **Zod**. It implements JWT authentication, role-based access control (organizer / attendee), strict request validation, and business rules around seat availability and booking lifecycle.
 
-> **Live Deployment:** _coming soon — replace with your deployed URL, e.g. `https://event-hive-api.onrender.com`_
+**🔗 Links**
+
+| Resource                            | URL                                                                                                        |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 🌐 **Live Deployment**              | [https://event-hive-b8-a2.onrender.com/](https://event-hive-b8-a2.onrender.com/)                            |
+| 📦 **GitHub Repository**            | [https://github.com/nowhere7148-hash/event-hive-b8-a2](https://github.com/nowhere7148-hash/event-hive-b8-a2) |
+| 🎥 **Interview / Explanation Video**| [Google Drive](https://drive.google.com/drive/folders/12nocUW-p8y9eWK5zSgEO1nF8_Tpj5JpJ?usp=drive_link)     |
+
+> **Live API base URL:** `https://event-hive-b8-a2.onrender.com/api/v1`
 >
-> **Interview / Explanation Video:** _coming soon — replace with your video link, e.g. `https://youtu.be/xxxxxxxx`_
+> ⏱️ The free Render instance may cold-start after a period of inactivity — the first request can take a few seconds.
 
 ---
 
@@ -19,6 +27,7 @@ A production-style REST API for creating, discovering and booking events, built 
 - [Database Schema](#-database-schema)
 - [API Conventions](#-api-conventions)
 - [API Endpoints](#-api-endpoints)
+  - [Health](#️-health)
   - [Auth](#-auth)
   - [Events](#-events)
   - [Bookings](#-bookings)
@@ -84,7 +93,8 @@ src/
 ├── config/
 │   ├── db.ts                    # PostgreSQL connection pool
 │   ├── env.ts                   # Typed environment configuration
-│   └── init.db.ts               # Schema initialization (CREATE TABLE IF NOT EXISTS)
+│   ├── init.db.ts               # Schema initialization (CREATE TABLE IF NOT EXISTS)
+│   └── keep-alive.ts            # Self-ping so free hosts do not idle the instance
 ├── middleware/
 │   ├── auth.middleware.ts       # authenticate, authorize, currentUser
 │   ├── error.middleware.ts      # Global error handler
@@ -115,7 +125,7 @@ src/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/mahfuz-7148/event-hive-b8-a2.git
+git clone https://github.com/nowhere7148-hash/event-hive-b8-a2.git
 cd event-hive-b8-a2
 
 # 2. Install dependencies
@@ -249,6 +259,15 @@ Tables are created automatically on startup (`src/config/init.db.ts`).
 
 ## 🔌 API Endpoints
 
+### ❤️ Health
+
+| Method | URL       | Auth   | Description                                  |
+| ------ | --------- | ------ | -------------------------------------------- |
+| `GET`  | `/`       | Public | Service root — returns a simple JSON greeting. |
+| `GET`  | `/health` | Public | Liveness probe — returns `{ "success": true, "message": "OK" }`. Used by Render and the built-in keep-alive ping. |
+
+---
+
 ### 🔑 Auth
 
 #### 1. Register a new user
@@ -261,12 +280,12 @@ Tables are created automatically on startup (`src/config/init.db.ts`).
 
 **Request body**
 
-| Field      | Type   | Required | Notes                              |
-| ---------- | ------ | -------- | ---------------------------------- |
-| `name`     | string | yes      | non-empty                          |
-| `email`    | string | yes      | valid email, stored lowercased     |
-| `password` | string | yes      | non-empty                          |
-| `role`     | string | no       | `attendee` (default) \| `organizer`|
+| Field      | Type   | Required | Notes                                    |
+| ---------- | ------ | -------- | ---------------------------------------- |
+| `name`     | string | yes      | non-empty                                 |
+| `email`    | string | yes      | valid email, stored lowercased           |
+| `password` | string | yes      | min 8 characters, max 72 bytes           |
+| `role`     | string | no       | `attendee` (default) \| `organizer`      |
 
 ```json
 {
@@ -736,7 +755,7 @@ The repository includes a [`render.yaml`](./render.yaml) blueprint, so it can be
 Render free web services spin down after about 15 minutes without traffic. The app includes a built-in keep-alive: once the server is running, it requests its own `/health` endpoint every 5 minutes.
 
 - On Render no setup is needed — the app uses the `RENDER_EXTERNAL_URL` variable that Render injects automatically.
-- On other hosts, set `KEEP_ALIVE_URL` to the public base URL (for example `https://your-service.onrender.com`, without `/health`).
+- On other hosts, set `KEEP_ALIVE_URL` to the public base URL (for example `https://event-hive-b8-a2.onrender.com`, without `/health`).
 - Locally the ping stays off unless `KEEP_ALIVE_URL` is set.
 - `KEEP_ALIVE_INTERVAL_MS` overrides the interval (default `300000`).
 

@@ -24,7 +24,6 @@ export const env: Env = {
   database_url: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET as string,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
-  // RENDER_EXTERNAL_URL is injected automatically by Render for web services.
   keepAliveUrl: process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL,
   keepAliveIntervalMs: parseKeepAliveInterval()
 }
