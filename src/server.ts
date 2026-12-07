@@ -2,6 +2,7 @@ import {app} from "./app.js";
 import {env} from "./config/env.js";
 import {initDatabase} from "./config/init.db.js";
 import {pool} from "./config/db.js";
+import {startKeepAlive, stopKeepAlive} from "./config/keep-alive.js";
 
 const startServer = async (): Promise<void> => {
   try {
@@ -10,6 +11,7 @@ const startServer = async (): Promise<void> => {
 
     const server = app.listen(env.port, '0.0.0.0', () => {
       console.log(`server connected ${env.port}`)
+      startKeepAlive()
     })
 
     server.on('error', (error) => {
@@ -19,6 +21,7 @@ const startServer = async (): Promise<void> => {
 
     const shutdown = (): void => {
       console.log('shutting down...')
+      stopKeepAlive()
       server.close(() => {
         void pool.end().then(() => process.exit(0))
       })

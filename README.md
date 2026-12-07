@@ -731,12 +731,16 @@ The repository includes a [`render.yaml`](./render.yaml) blueprint, so it can be
 >
 > Use a hosted PostgreSQL database. The schema is created automatically on boot, so no manual migration step is required. If your provider requires SSL, include it in the connection string (for example `?sslmode=require`).
 
-### Ping the deployed service every 5 minutes
+### Keep the deployed service awake
 
-1. In GitHub, go to **Settings → Secrets and variables → Actions → Variables** and create `RENDER_URL` with your public Render base URL (e.g. `https://your-service.onrender.com`). Do not include `/health` in the variable.
-2. Push [the workflow](.github/workflows/render-ping.yml) to your default branch. In **Actions → Render Ping**, click **Run workflow** to test it once.
+Render free web services spin down after about 15 minutes without traffic. The app includes a built-in keep-alive: once the server is running, it requests its own `/health` endpoint every 5 minutes.
 
-GitHub Actions sends an HTTP request to `/health` on a 5-minute schedule. Scheduled runs can be delayed, and runs on private repositories count toward their Actions minutes.
+- On Render no setup is needed — the app uses the `RENDER_EXTERNAL_URL` variable that Render injects automatically.
+- On other hosts, set `KEEP_ALIVE_URL` to the public base URL (for example `https://your-service.onrender.com`, without `/health`).
+- Locally the ping stays off unless `KEEP_ALIVE_URL` is set.
+- `KEEP_ALIVE_INTERVAL_MS` overrides the interval (default `300000`).
+
+> A stopped process cannot wake itself. This keeps an idle instance from spinning down, but it does not revive one that has already slept — deploys and platform restarts still cause a cold start.
 
 ---
 
