@@ -24,12 +24,12 @@ export const eventController = {
   },
 
   async updateEvent(req: Request<{ id: string }>, res: Response): Promise<void> {
-    const event = await eventService.updateEvent(req.params.id, req.body, currentUser(req).id)
+    const event = await eventService.updateEvent(req.params.id, req.body, currentUser(req))
     sendSuccess(res, 200, "Event updated successfully", event)
   },
 
   async deleteEvent(req: Request<{ id: string }>, res: Response): Promise<void> {
-    await eventService.deleteEvent(req.params.id, currentUser(req).id)
+    await eventService.deleteEvent(req.params.id, currentUser(req))
     sendSuccess(res, 200, "Event deleted successfully")
   }
 }
